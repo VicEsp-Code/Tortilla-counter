@@ -94,7 +94,6 @@ dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overfl
 dialog::backdrop{background:#2a0418b8}dialog h2{font-size:26px;margin-bottom:12px;overflow-wrap:anywhere}
 dialog label{display:block;font-weight:600;margin:14px 0 6px}
 dialog input:not([type=file]),textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 12px}textarea{resize:vertical;display:block}
-.cant{display:grid;grid-template-columns:56px 1fr 56px;gap:8px}.cant input{text-align:center;font:30px/1 var(--rot)!important}.cant button{background:var(--line);font-size:26px;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border:2px solid var(--line);padding:4px 12px;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fin{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:18px}.fin button{border:2px solid var(--line);font-weight:700}.fin .sol{border:0}
 .err{color:light-dark(#b00020,#ff9aa8);font-weight:600;margin:10px 0 0}.err:empty{display:none}.borra{width:100%;margin-top:8px;color:light-dark(#b00020,#ff9aa8);font-weight:600}
@@ -102,12 +101,11 @@ dialog input:not([type=file]),textarea{width:100%;min-height:46px;border:2px sol
 #pf label{margin:0;min-height:44px;display:grid;place-items:center;padding:8px 16px;border-radius:12px;border:2px solid var(--line);cursor:pointer}#pf input{position:absolute;opacity:0;width:1px;height:1px}#pf label:focus-within{outline:3px solid var(--sol)}
 .fm{display:grid;grid-template-columns:78px 1fr 44px;gap:6px;margin-bottom:8px}.fm button{font-size:22px}
 #fiesta{text-align:center;background:var(--sol);color:#4a1b00}#fiesta b{display:block;font:96px/1 var(--rot);color:#a80054}#fiesta p{font-size:19px;margin:8px 0 18px}#fiesta button{background:#a80054;color:#fff;font-weight:700;padding:0 28px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);background:#351022;color:#fff;border-radius:14px;padding:6px 16px;z-index:9;box-shadow:0 4px 16px #0006}#toast button{color:var(--sol);font-weight:700;padding:0 8px}
+#toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);background:#351022;color:#fff;border-radius:14px;padding:6px 16px;z-index:9;box-shadow:0 4px 16px #0006}#toast button{color:var(--sol);font-weight:700;padding:0 8px}
 </style>
 <dialog id="dmov" aria-labelledby="mt"><form id="fmov"><h2 id="mt"></h2>
-<label for="motivo">¿Qué hizo?</label><textarea id="motivo" rows="2" maxlength="300"></textarea><div class="chips" id="previos"></div>
-<label for="cant">¿Cuántas tortillas?</label><div class="cant"><button type="button" id="cmenos" aria-label="Una menos">−</button><input id="cant" inputmode="numeric" autocomplete="off"><button type="button" id="cmas" aria-label="Una más">+</button></div>
-<div class="chips" id="rapidas"></div><p class="err" role="alert"></p>
+<label for="motivo">¿Qué hizo? (opcional)</label><textarea id="motivo" rows="2" maxlength="300"></textarea><div class="chips" id="previos"></div>
+<p class="err" role="alert"></p>
 <div class="fin"><button type="button" data-x>Cancelar</button><button class="sol" id="gmov">Guardar</button></div><button type="button" class="borra" id="bmov">Borrar este movimiento</button></form></dialog>
 <dialog id="dper" aria-labelledby="pt"><form id="fper"><h2 id="pt"></h2>
 <div id="pf"><i id="prev"></i><label>Elegir foto<input type="file" id="archivo" accept="image/*"></label></div>
@@ -116,7 +114,7 @@ dialog input:not([type=file]),textarea{width:100%;min-height:46px;border:2px sol
 <dialog id="dmet" aria-labelledby="et"><form id="fmet"><h2 id="et">Metas y premios</h2><p class="nota">Son las mismas para todas las personas.</p><br><div id="filas"></div><button type="button" class="lnk" id="otra">Agregar meta</button><p class="err" role="alert"></p>
 <div class="fin"><button type="button" data-x>Cancelar</button><button class="sol" id="gmet">Guardar</button></div></form></dialog>
 <dialog id="fiesta" aria-labelledby="fi"><h2 id="fi"></h2><b id="fn"></b><p id="fp"></p><button data-x>¡Provecho!</button></dialog>
-<div id="toast" role="status" hidden><span></span><button hidden>Deshacer</button></div>
+<div id="toast" role="status" hidden><span></span><button hidden>Motivo</button><button hidden>Deshacer</button></div>
 <script>
 // Datos locales: guarda todo en este teléfono (IndexedDB) con la misma interfaz que usa la app.
 {
@@ -177,7 +175,7 @@ function pinta(){
  $('falta').textContent=t<0?`Le falta${t===-1?'':'n'} ${-t} para quedar a mano`:sig?`Le falta${sig.n-t===1?'':'n'} ${sig.n-t} para: ${sig.premio}`:'¡Ya alcanzó todas las metas!';
  $('barra').style.width=(t<0?0:sig?t/sig.n*100:100)+'%';
  const h=suyos(p.id).sort((a,b)=>b.t-a.t);
- $('hist').replaceChildren(...(h.length?h.slice(0,ver).map(m=>{const b=el('button'),s=el('span',m.motivo);s.append(el('small',fecha(m.t)));b.append(el('b',sg(m.n),m.n<0?'m':''),s);b.setAttribute('aria-label',`${sg(m.n)}: ${m.motivo}. Editar`);b.onclick=()=>mov(m.n<0?-1:1,m);return b}):[el('p','Todavía no hay movimientos. Toca +1 o −1 para anotar el primero.')]));
+ $('hist').replaceChildren(...(h.length?h.slice(0,ver).map(m=>{const b=el('button'),s=el('span',m.motivo||(m.n<0?'Mala acción':'Buena acción'));s.append(el('small',fecha(m.t)+(m.motivo?'':' · Toca para escribir el motivo')));b.append(el('b',sg(m.n),m.n<0?'m':''),s);b.setAttribute('aria-label',`${sg(m.n)}: ${m.motivo||'sin motivo'}. Editar`);b.onclick=()=>mov(m);return b}):[el('p','Todavía no hay movimientos. Toca +1 o −1 para anotar el primero.')]));
  $('vermas').hidden=h.length<=ver;
  $('metas').replaceChildren(...metas.map(m=>{const l=el('li');l.append(el('b',m.n),el('span',m.premio));if(t>=m.n)l.append(el('em','Ganado'));return l}));
 }
@@ -192,35 +190,25 @@ function elige(id){sel=id;ver=20;try{localStorage.setItem('tc-sel',id)}catch{}pi
 // ventanas
 const abre=(d,err='')=>{$("toast").hidden=true;const e=d.querySelector('.err');if(e)e.textContent=err;if(!d.open)d.showModal();d.scrollTop=0};
 document.addEventListener('click',e=>{if(e.target.closest('[data-x]'))e.target.closest('dialog').close()});
-let tt;function toast(x,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=x;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
+let tt;function toast(x,undo,motivo){const t=$('toast'),[s,c,b]=t.children;s.textContent=x;[[c,motivo],[b,undo]].forEach(([q,f])=>{q.hidden=!f;q.onclick=()=>{t.hidden=true;f()}});t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
 const falla=e=>e?.code==='quota_exceeded'?'Ya no hay espacio para guardar. Borra movimientos viejos.':'No se pudo guardar. Revisa tu conexión e inténtalo otra vez.';
 async function guarda(btn,d,fn){const x=btn.textContent;btn.disabled=true;btn.textContent='Guardando…';try{await fn();d.close();return true}catch(e){d.querySelector('.err').textContent=e.aviso||falla(e)}finally{btn.disabled=false;btn.textContent=x}}
 function doble(b,fn){const x=b.textContent;let a=0;b.onclick=()=>{if(!a){a=1;b.textContent='Toca otra vez para borrar';setTimeout(()=>{a=0;b.textContent=x},4000)}else{a=0;b.textContent=x;fn()}}}
 
-function mov(s,m){
- const p=gente.find(p=>p.id===(m?.p??sel));if(!p)return;
- ctx={s,p:p.id,id:m?.id??db.collection('movs').doc().id,t:m?.t};
- $('mt').textContent=m?'Editar movimiento':s>0?`Buena acción de ${p.nombre}`:`Mala acción de ${p.nombre}`;
- $('motivo').value=m?.motivo??'';$('cant').value=Math.abs(m?.n??1);$('bmov').hidden=!m;
- const v=[...new Set(movs.filter(q=>q.n*s>0).sort((a,b)=>b.t-a.t).map(q=>q.motivo))].slice(0,3);
- $('previos').replaceChildren(...(m?[]:v).map(x=>{const b=el('button',x);b.type='button';b.onclick=()=>$('motivo').value=x;return b}));
- etiqueta();abre($('dmov'));
-}
-const cant=()=>{const v=$('cant').value.trim();return /^\d{1,4}$/.test(v)?+v:0};
-function etiqueta(){const n=cant();$('gmov').textContent=n?(ctx.s>0?`Sumar ${n}`:`Quitar ${n}`):'Guardar'}
-$('rapidas').append(...[1,2,3,6,12].map(n=>{const b=el('button',n);b.type='button';b.setAttribute('aria-label',n+' tortillas');b.onclick=()=>{$('cant').value=n;etiqueta()};return b}));
-$('cmas').onclick=()=>{$('cant').value=Math.min(9999,cant()+1);etiqueta()};$('cmenos').onclick=()=>{$('cant').value=Math.max(1,cant()-1);etiqueta()};
-$('cant').oninput=etiqueta;$('suma').onclick=()=>mov(1);$('menos').onclick=()=>mov(-1);
-$('fmov').onsubmit=async e=>{e.preventDefault();
- const err=$('dmov').querySelector('.err'),motivo=$('motivo').value.trim(),n=cant()*ctx.s,c={...ctx};
- if(!motivo){err.textContent='Escribe el motivo para poder guardar.';$('motivo').focus();return}
- if(!n){err.textContent='Pon una cantidad de 1 a 9999.';return}
- const antes=total(c.p);
- if(await guarda($('gmov'),$('dmov'),()=>db.doc('movs/'+c.id).set({p:c.p,n,motivo,t:c.t??Date.now()}))&&!c.t){
-  const g=metas.filter(m=>antes<m.n&&antes+n>=m.n).pop();
-  if(g){$('toast').hidden=true;$('fi').textContent=`¡${gente.find(p=>p.id===c.p)?.nombre} llegó a la meta!`;$('fn').textContent=g.n;$('fp').textContent='Premio: '+g.premio;$('fiesta').showModal()}
-  else toast(`${sg(n)} ${pl(n)}`,()=>db.doc('movs/'+c.id).delete().catch(()=>toast('No se pudo deshacer. Inténtalo desde el historial.')));
- }};
+// un toque = una tortilla; el motivo es opcional y se escribe después
+async function toca(s){const p=sel,id=db.collection('movs').doc().id;if(!p)return;
+ try{await db.doc('movs/'+id).set({p,n:s,motivo:'',t:Date.now()})}catch(e){toast(falla(e));return}
+ const t=total(p),g=s>0&&metas.find(m=>m.n===t);
+ if(g){$('toast').hidden=true;$('fi').textContent=`¡${gente.find(q=>q.id===p)?.nombre} llegó a la meta!`;$('fn').textContent=g.n;$('fp').textContent='Premio: '+g.premio;if(!$('fiesta').open)$('fiesta').showModal()}
+ else toast(sg(s)+' tortilla',()=>db.doc('movs/'+id).delete().catch(()=>toast('No se pudo deshacer. Inténtalo desde el historial.')),()=>{const m=movs.find(m=>m.id===id);if(m)mov(m)})}
+$('suma').onclick=()=>toca(1);$('menos').onclick=()=>toca(-1);
+function mov(m){ctx={id:m.id};
+ $('mt').textContent=`${sg(m.n)} ${pl(m.n)}`;$('motivo').value=m.motivo;
+ const v=[...new Set(movs.filter(q=>q.motivo&&q.n*m.n>0).sort((a,b)=>b.t-a.t).map(q=>q.motivo))].slice(0,3);
+ $('previos').replaceChildren(...v.map(x=>{const b=el('button',x);b.type='button';b.onclick=()=>$('motivo').value=x;return b}));
+ abre($('dmov'))}
+$('fmov').onsubmit=async e=>{e.preventDefault();const m=movs.find(m=>m.id===ctx.id);if(!m)return $('dmov').close();
+ const {id,...d}=m,motivo=$('motivo').value.trim();await guarda($('gmov'),$('dmov'),()=>db.doc('movs/'+id).set({...d,motivo}))};
 doble($('bmov'),async()=>{const m=movs.find(m=>m.id===ctx.id);if(await guarda($('gmov'),$('dmov'),()=>db.doc('movs/'+ctx.id).delete())&&m){const {id,...d}=m;toast('Movimiento borrado',()=>db.doc('movs/'+id).set(d).catch(()=>toast('No se pudo deshacer.')))}});
 
 // personas
@@ -254,10 +242,10 @@ $('vermas').onclick=()=>{ver+=20;pinta()};
 
 // lo que estabas escribiendo sobrevive a una actualización de la página
 const DS=['dmov','dper','dmet'];
-window.claude?.hot?.snapshot?.(()=>{const d=DS.find(i=>$(i).open),{blob:_,...c}=ctx;return{sel,d,c,motivo:$('motivo').value,cant:$('cant').value,nombre:$('nombre').value,filas:leeFilas()}});
+window.claude?.hot?.snapshot?.(()=>{const d=DS.find(i=>$(i).open),{blob:_,...c}=ctx;return{sel,d,c,motivo:$('motivo').value,nombre:$('nombre').value,filas:leeFilas()}});
 function repon(s){if(s.sel)sel=s.sel;pinta();if(!s.d)return;
  if(s.d==='dmet')return dmetas(s.filas);
- if(s.d==='dmov'){sel=s.c.p;const m=movs.find(m=>m.id===s.c.id);mov(s.c.s,m);if(!$('dmov').open)return;ctx=s.c;$('motivo').value=s.motivo;$('cant').value=s.cant;etiqueta()}
+ if(s.d==='dmov'){const m=movs.find(m=>m.id===s.c.id);if(!m)return;mov(m);$('motivo').value=s.motivo}
  else{persona(gente.find(p=>p.id===s.c.id));ctx=s.c;$('nombre').value=s.nombre}}
 
 (async()=>{
