@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tortilla Counter"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#c90064"><meta name="description" content="Suma tortillas por buenas acciones y quítalas por malas."><meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-180.png">
-<meta property="og:title" content="Tortilla Counter"><meta property="og:description" content="Suma tortillas por buenas acciones y quítalas por malas."><meta property="og:image" content="https://vicesp-code.github.io/tortilla-counter/icon-512.png">
+<meta property="og:title" content="Tortilla Counter"><meta property="og:description" content="Suma tortillas por buenas acciones y quítalas por malas."><meta property="og:image" content="https://vicesp-code.github.io/Tortilla-counter/icon-512.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Shrikhand&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff8e6,#21091a);--ink:light-dark(#351022,#ffeede);--mut:light-dark(#7a4a5e,#d3a7b7);--line:light-dark(#efd9b4,#4b1f38);--card:light-dark(#fff,#32112a);--rosa:light-dark(#c90064,#8c0047);--sol:#ffc72e;--azul:light-dark(#0b4aa2,#8db8ff);--rot:Shrikhand,"Cooper Black",Georgia,serif}
@@ -44,6 +44,13 @@ button,input,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:po
 #vacio{text-align:center}#vacio p{max-width:32ch;margin:8px auto 16px}
 .sol{background:var(--sol);color:#4a1b00;font-weight:700;padding:0 20px}
 @media(min-width:700px){#top .in{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 28px;align-items:center}#top h1,#gente,#aviso{grid-column:1/-1}#comal{width:min(100%,340px);margin:0 auto}#num{font-size:104px}}
+@media(max-width:699px){#picado{width:calc(100% + env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px));margin-left:calc(-1*env(safe-area-inset-left,0px))}}
+@media(max-height:790px){#top{padding-bottom:14px}#top h1{font-size:25px;margin:2px 0 4px}#picado{height:44px}#picado rect{transform:translateY(-14px)}
+#gente{padding:2px 0 4px}#gente button{display:flex;align-items:center;gap:7px;width:auto;padding:4px 12px 4px 5px}#gente i,#gente #mas i{width:36px;height:36px;margin:0;border-width:3px;font-size:17px}#gente #mas i{border-width:2px;font-size:22px}#gente span{max-width:110px}
+#comal{width:clamp(130px,calc(100dvh - 404px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),300px);max-width:100%;margin-top:2px}
+#quien h2{font-size:23px}#quien button{min-height:36px}#cuenta{grid-template-columns:78px auto}#pila{width:78px;height:85px}#num{font-size:66px}#uni{line-height:1.2}
+#avance{margin:8px 0 10px}#avance p{margin-bottom:4px;font-size:15px;line-height:1.3}#avance div{height:9px}#botones button{min-height:72px;border-radius:16px}#botones b{font-size:34px}}
+@media(min-width:700px) and (max-height:790px){#comal{width:min(100%,340px,calc(100dvh - 180px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));margin:0 auto}#num{font-size:84px}}
 #aviso{margin:0;text-align:center;padding:10px 0}
 </style>
 <div id="top">
@@ -221,7 +228,7 @@ function persona(p){ctx={id:p?.id??db.collection('personas').doc().id,foto:p?.fo
  $('pt').textContent=p?'Editar persona':'Nueva persona';$('nombre').value=p?.nombre??'';$('archivo').value='';$('bper').hidden=!p;fondo($('prev'),p);$('pf').hidden=!assets;abre($('dper'))}
 $('primera').onclick=()=>persona();$('editar').onclick=()=>persona(gente.find(p=>p.id===sel));
 $('archivo').onchange=async e=>{const f=e.target.files[0],c=ctx;if(!f)return;const err=$('dper').querySelector('.err');err.textContent='';const u=URL.createObjectURL(f);
- try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,900/Math.min(im.naturalWidth,im.naturalHeight)),cv=el('canvas');cv.width=im.naturalWidth*k;cv.height=im.naturalHeight*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+ try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,900/Math.min(im.naturalWidth,im.naturalHeight)),cv=el('canvas');cv.width=im.naturalWidth*k;cv.height=im.naturalHeight*k;const g=cv.getContext('2d');g.fillStyle='#16a7a0';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
   c.blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));if(!c.blob)throw 0;if(c===ctx)$('prev').style.backgroundImage=`url("${URL.createObjectURL(c.blob)}")`}
  catch{err.textContent='No pude abrir esa imagen. Prueba con una foto JPG o PNG.'}finally{URL.revokeObjectURL(u)}};
 $('fper').onsubmit=async e=>{e.preventDefault();const nombre=$('nombre').value.trim(),c=ctx;
