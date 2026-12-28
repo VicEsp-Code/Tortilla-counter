@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8"><title>Tortilla Counter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tortilla Counter"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#c90064"><meta name="description" content="Suma tortillas por buenas acciones y quítalas por malas."><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-180.png">
+<meta property="og:title" content="Tortilla Counter"><meta property="og:description" content="Suma tortillas por buenas acciones y quítalas por malas."><meta property="og:image" content="https://vicesp-code.github.io/tortilla-counter/icon-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#21091a);--ink:light-dark(#351022,#ffeede);--mut:light-dark(#7a4a5e,#d3a7b7);--line:light-dark(#efd9b4,#4b1f38);--card:light-dark(#fff,#32112a);--rosa:light-dark(#c90064,#8c0047);--sol:#ffc72e;--azul:light-dark(#0b4aa2,#8db8ff);--rot:Shrikhand,"Cooper Black",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--rot);font-weight:400;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}[hidden]{display:none!important}
+.in{max-width:640px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--rosa);color:#fff;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 26px env(safe-area-inset-left,0px)}
+#picado{display:block;width:100%;height:58px}
+#top h1{font-size:32px;text-align:center;margin:8px 0 12px}
+#gente{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+#gente button{flex:none;width:76px;padding:4px 2px;font-size:14px;line-height:1.2;border-radius:14px}
+#gente button[aria-pressed=true]{background:#fff;color:#7d003e;font-weight:700}
+#gente i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 4px;border-radius:50%;border:4px solid #f3cf83;background:#8a4a1c center/cover;font:22px/1 var(--rot);color:#fff}
+#gente span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gente #mas i{border:2px dashed #fff;background:none;font:30px/1 Outfit,sans-serif}
+#comal{display:block;width:min(56vw,300px);margin:6px auto 0}
+#quien{display:flex;justify-content:center;align-items:center;gap:4px}#quien h2{font-size:28px;overflow-wrap:anywhere}
+#quien button{text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+#cuenta{display:grid;grid-template-columns:110px auto;justify-content:center;align-items:end;gap:14px}
+#pila{width:110px;height:120px}
+#num{font:clamp(76px,24vw,112px)/.95 var(--rot);color:var(--sol);margin:0;transform-origin:left bottom}
+#num.pop{animation:pop .35s}@keyframes pop{40%{transform:scale(1.16)}}
+#uni{margin:0;font-weight:600}
+#avance{margin:16px 0 18px}#avance p{margin:0 0 6px;text-align:center}
+#avance div{height:12px;border-radius:6px;background:#0004;overflow:hidden}#avance s{display:block;height:100%;width:0;border-radius:6px;background:var(--sol);transition:width .3s}
+#botones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#botones button{min-height:92px;border-radius:20px;font-weight:700;line-height:1.1;box-shadow:0 5px 0 #0004}
+#botones button:active{transform:translateY(4px);box-shadow:0 1px 0 #0004}
+#botones b{display:block;font:400 44px/1 var(--rot)}
+#menos{background:#fff;color:#7d003e}#suma{background:var(--sol);color:#4a1b00}
+#vacio{text-align:center}#vacio p{max-width:32ch;margin:8px auto 16px}
+.sol{background:var(--sol);color:#4a1b00;font-weight:700;padding:0 20px}
+@media(min-width:700px){#top .in{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 28px;align-items:center}#top h1,#gente,#aviso{grid-column:1/-1}#comal{width:min(100%,340px);margin:0 auto}#num{font-size:104px}}
+#aviso{margin:0;text-align:center;padding:10px 0}
+</style>
+<div id="top">
+<svg id="picado" aria-hidden="true"><defs><pattern id="pp" width="248" height="58" patternUnits="userSpaceOnUse"><path d="M0 3H248" stroke="#fff" stroke-width="2"/><g fill-rule="evenodd" id="flags"></g></pattern></defs><rect width="100%" height="58" fill="url(#pp)"/></svg>
+<div class="in">
+<h1>Tortilla Counter</h1>
+<nav id="gente" aria-label="Personas"></nav>
+<p id="aviso" role="status">Calentando el comal…</p>
+<svg id="comal" viewBox="0 0 320 320" role="img" aria-label="Foto de la persona dentro de una tortilla sobre el comal">
+<defs><radialGradient id="masa"><stop offset=".6" stop-color="#fbe7b2"/><stop offset="1" stop-color="#e7b862"/></radialGradient><clipPath id="cf"><circle cx="160" cy="160" r="98"/></clipPath></defs>
+<circle cx="160" cy="167" r="150" fill="#0004"/><circle cx="160" cy="160" r="152" fill="#4a3d44"/><circle cx="160" cy="160" r="143" fill="#241a20"/><path d="M52 92A128 128 0 0 1 150 24" fill="none" stroke="#6d5b65" stroke-width="5" stroke-linecap="round"/>
+<circle cx="163" cy="166" r="127" fill="#0007"/><circle cx="160" cy="160" r="127" fill="url(#masa)"/>
+<g fill="#a65b1d" opacity=".7"><ellipse cx="76" cy="98" rx="13" ry="7" transform="rotate(-50 76 98)"/><ellipse cx="196" cy="48" rx="14" ry="6" transform="rotate(15 196 48)"/><ellipse cx="272" cy="150" rx="6" ry="13"/><ellipse cx="228" cy="252" rx="13" ry="7" transform="rotate(-35 228 252)"/><ellipse cx="112" cy="263" rx="12" ry="6" transform="rotate(25 112 263)"/><circle cx="48" cy="172" r="7"/><circle cx="256" cy="92" r="5"/><circle cx="170" cy="274" r="5"/><circle cx="126" cy="50" r="5"/></g>
+<circle cx="160" cy="160" r="98" fill="#f3cf83"/>
+<text id="ini" x="160" y="200" text-anchor="middle" font-size="110" fill="#8a4a1c" font-family="Shrikhand,Georgia,serif"></text>
+<image id="foto" x="62" y="62" width="196" height="196" preserveAspectRatio="xMidYMid slice" clip-path="url(#cf)"/></svg>
+<div id="vacio" hidden><p>El comal está listo. Agrega a la primera persona con su foto para empezar a contarle tortillas.</p><button class="sol" id="primera">Agregar persona</button></div>
+<div id="panel" hidden>
+<div id="quien"><h2 id="nom"></h2><button id="editar">Editar</button></div>
+<div id="cuenta"><svg id="pila" viewBox="0 0 110 120" aria-hidden="true"></svg><div><p id="num"></p><p id="uni"></p></div></div>
+<div id="avance"><p id="falta"></p><div><s id="barra"></s></div></div>
+<div id="botones"><button id="menos"><b>−1</b>Mala acción</button><button id="suma"><b>+1</b>Buena acción</button></div>
+</div></div></div>
+<style>
+section{padding:28px 0 8px}section h2{font-size:26px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px}.cab button,.lnk{color:var(--azul);font-weight:600;padding:0 4px}
+#hist button{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0;border-radius:0;border-bottom:1px solid var(--line)}
+#hist b{font:24px/1 var(--rot);text-align:center;padding:10px 0;border-radius:12px;background:var(--sol);color:#4a1b00}#hist b.m{background:var(--rosa);color:#fff}
+#hist span{overflow-wrap:anywhere}#hist small,.nota{display:block;color:var(--mut);font-size:14px}
+#metas{list-style:none;margin:8px 0;padding:0}#metas li{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#metas b{font:24px/1 var(--rot);text-align:center;color:var(--azul)}#metas em{font-style:normal;font-weight:700;font-size:14px;background:var(--sol);color:#4a1b00;border-radius:8px;padding:3px 9px}
+#abajo{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+</style>
+<main class="in" id="abajo" hidden>
+<section><h2>Historial</h2><div id="hist"></div><button class="lnk" id="vermas" hidden>Ver más</button></section>
+<section><div class="cab"><h2>Metas y premios</h2><button id="edmetas">Editar metas</button></div><ul id="metas"></ul></section>
+<section><h2>Respaldo</h2><p>Todo se guarda solo en este teléfono. Guarda una copia de vez en cuando, o pásala a otro celular.</p><div class="chips"><button id="copia">Guardar copia</button><button id="traer">Restaurar copia</button></div><input type="file" id="arch" accept=".json,application/json" hidden aria-label="Archivo de respaldo"><p id="rmsg" role="status"></p></section></main>
+<div class="in" id="nuevo" hidden style="padding-top:20px"><p>¿Ya tienes una copia de otro teléfono?</p><div class="chips"><button id="traer2">Restaurar copia</button></div></div>
+<style>
+dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:12px auto auto;border:0;border-radius:22px;padding:20px 18px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#2a0418b8}dialog h2{font-size:26px;margin-bottom:12px;overflow-wrap:anywhere}
+dialog label{display:block;font-weight:600;margin:14px 0 6px}
+dialog input:not([type=file]),textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 12px}textarea{resize:vertical;display:block}
+.cant{display:grid;grid-template-columns:56px 1fr 56px;gap:8px}.cant input{text-align:center;font:30px/1 var(--rot)!important}.cant button{background:var(--line);font-size:26px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border:2px solid var(--line);padding:4px 12px;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fin{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:18px}.fin button{border:2px solid var(--line);font-weight:700}.fin .sol{border:0}
+.err{color:light-dark(#b00020,#ff9aa8);font-weight:600;margin:10px 0 0}.err:empty{display:none}.borra{width:100%;margin-top:8px;color:light-dark(#b00020,#ff9aa8);font-weight:600}
+#pf{display:flex;align-items:center;gap:14px}#pf i{flex:none;width:92px;height:92px;border-radius:50%;border:8px solid #f3cf83;background:#8a4a1c center/cover}
+#pf label{margin:0;min-height:44px;display:grid;place-items:center;padding:8px 16px;border-radius:12px;border:2px solid var(--line);cursor:pointer}#pf input{position:absolute;opacity:0;width:1px;height:1px}#pf label:focus-within{outline:3px solid var(--sol)}
+.fm{display:grid;grid-template-columns:78px 1fr 44px;gap:6px;margin-bottom:8px}.fm button{font-size:22px}
+#fiesta{text-align:center;background:var(--sol);color:#4a1b00}#fiesta b{display:block;font:96px/1 var(--rot);color:#a80054}#fiesta p{font-size:19px;margin:8px 0 18px}#fiesta button{background:#a80054;color:#fff;font-weight:700;padding:0 28px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);background:#351022;color:#fff;border-radius:14px;padding:6px 16px;z-index:9;box-shadow:0 4px 16px #0006}#toast button{color:var(--sol);font-weight:700;padding:0 8px}
+</style>
+<dialog id="dmov" aria-labelledby="mt"><form id="fmov"><h2 id="mt"></h2>
+<label for="motivo">¿Qué hizo?</label><textarea id="motivo" rows="2" maxlength="300"></textarea><div class="chips" id="previos"></div>
+<label for="cant">¿Cuántas tortillas?</label><div class="cant"><button type="button" id="cmenos" aria-label="Una menos">−</button><input id="cant" inputmode="numeric" autocomplete="off"><button type="button" id="cmas" aria-label="Una más">+</button></div>
+<div class="chips" id="rapidas"></div><p class="err" role="alert"></p>
+<div class="fin"><button type="button" data-x>Cancelar</button><button class="sol" id="gmov">Guardar</button></div><button type="button" class="borra" id="bmov">Borrar este movimiento</button></form></dialog>
+<dialog id="dper" aria-labelledby="pt"><form id="fper"><h2 id="pt"></h2>
+<div id="pf"><i id="prev"></i><label>Elegir foto<input type="file" id="archivo" accept="image/*"></label></div>
+<label for="nombre">Nombre</label><input id="nombre" maxlength="40" autocomplete="off"><p class="err" role="alert"></p>
+<div class="fin"><button type="button" data-x>Cancelar</button><button class="sol" id="gper">Guardar</button></div><button type="button" class="borra" id="bper">Borrar persona y su historial</button></form></dialog>
+<dialog id="dmet" aria-labelledby="et"><form id="fmet"><h2 id="et">Metas y premios</h2><p class="nota">Son las mismas para todas las personas.</p><br><div id="filas"></div><button type="button" class="lnk" id="otra">Agregar meta</button><p class="err" role="alert"></p>
+<div class="fin"><button type="button" data-x>Cancelar</button><button class="sol" id="gmet">Guardar</button></div></form></dialog>
+<dialog id="fiesta" aria-labelledby="fi"><h2 id="fi"></h2><b id="fn"></b><p id="fp"></p><button data-x>¡Provecho!</button></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Deshacer</button></div>
+<script>
+// Datos locales: guarda todo en este teléfono (IndexedDB) con la misma interfaz que usa la app.
+{
+const D={},F=window.FOTOS={},L=new Map();let base;
+const abre=new Promise((ok,no)=>{const q=indexedDB.open('tortilla-counter',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const tx=fn=>new Promise((ok,no)=>{const t=base.transaction('kv','readwrite');fn(t.objectStore('kv'));t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no({code:t.error?.name==='QuotaExceededError'?'quota_exceeded':'unavailable'})});
+const carga=abre.then(b=>{base=b;return new Promise((ok,no)=>{const c=b.transaction('kv').objectStore('kv').openCursor();c.onsuccess=()=>{const k=c.result;if(!k)return ok();(k.key.startsWith('foto/')?F:D)[k.key.replace(/^foto\//,'')]=k.value;k.continue()};c.onerror=()=>no(c.error)})});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9),m={fromCache:false,hasPendingWrites:false};
+const snap=k=>({id:k.split('/').pop(),exists:k in D,data:()=>D[k],metadata:m});
+const col=c=>{const docs=Object.keys(D).filter(k=>k.startsWith(c+'/')).map(snap);return{docs,size:docs.length,empty:!docs.length,metadata:m}};
+const avisa=k=>L.forEach((f,q)=>{if(k===q||k.startsWith(q+'/'))f()});
+const oye=(k,f)=>{L.set(k,f);f()};
+const doc=k=>({id:k.split('/').pop(),set:async d=>{await tx(s=>s.put(d,k));D[k]=d;avisa(k)},delete:async()=>{await tx(s=>s.delete(k));delete D[k];avisa(k)},onSnapshot:f=>oye(k,()=>f(snap(k)))});
+const db={doc,collection:c=>({doc:i=>doc(c+'/'+(i||uid())),onSnapshot:f=>oye(c,()=>f(col(c)))})};
+const assets={upload:async b=>{const u=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)}),id=uid();await tx(s=>s.put(u,'foto/'+id));F[id]=u;return{id}},delete:async id=>{await tx(s=>s.delete('foto/'+id));delete F[id]}};
+window.claude={use:async n=>{try{await carga}catch{return null}return n==='db'?db:n==='assets'?assets:null}};
+window.RESPALDO={
+ crea:()=>JSON.stringify({app:'tortilla-counter',v:1,datos:D,fotos:F}),
+ lee:t=>{const r=JSON.parse(t),o=x=>x&&typeof x==='object'&&!Array.isArray(x);if(r.app!=='tortilla-counter'||!o(r.datos)||!o(r.fotos))throw 0;
+  for(const [k,d] of Object.entries(r.datos)){if(/^personas\/[\w-]+$/.test(k)){if(typeof d.nombre!=='string'||!d.nombre)throw 0}else if(/^movs\/[\w-]+$/.test(k)){if(!Number.isInteger(d.n)||typeof d.motivo!=='string'||typeof d.p!=='string'||!Number.isFinite(d.t))throw 0}else if(k==='config/metas'){if(!Array.isArray(d.lista)||d.lista.some(q=>!Number.isInteger(q.n)||typeof q.premio!=='string'))throw 0}else throw 0}
+  for(const [k,u] of Object.entries(r.fotos))if(!/^[\w-]+$/.test(k)||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u))throw 0;return r},
+ pon:async r=>{await tx(s=>{s.clear();for(const k in r.datos)s.put(r.datos[k],k);for(const k in r.fotos)s.put(r.fotos[k],'foto/'+k)});location.reload()}};
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const NS='http://www.w3.org/2000/svg';
+const METAS=[{n:5,premio:'Un taco de sal recién hecho'},{n:12,premio:'Una docena: orden de tacos'},{n:25,premio:'Quesadillas a su gusto'},{n:50,premio:'Elige la cena'},{n:100,premio:'Título de Tortilla de Oro'}];
+let db,assets,gente=[],movs=[],metas=METAS,listo={p:0,m:0,c:0},sel=null,ver=20,ctx={},ultimo={};
+try{sel=localStorage.getItem('tc-sel')}catch{}
+const blob=id=>window.FOTOS?.[id]??'/_blob/'+encodeURIComponent(id),fondo=(e,p)=>{e.style.backgroundImage=p?.foto?`url("${blob(p.foto)}")`:'';};
+const suyos=id=>movs.filter(m=>m.p===id),total=id=>suyos(id).reduce((a,m)=>a+m.n,0),pl=n=>Math.abs(n)===1?'tortilla':'tortillas',sg=n=>n>0?'+'+n:'−'+Math.abs(n);
+const fecha=t=>new Date(t).toLocaleString('es-MX',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+
+// papel picado
+$('flags').innerHTML=['#ffc72e','#16a7a0','#fff','#ff7a1a'].map((c,i)=>{const x=i*62+3;return `<path fill="${c}" d="M${x} 4h56v40l-7 9-7-9-7 9-7-9-7 9-7-9-7 9-7-9z M${x+28} 12l9 10-9 10-9-10z M${x+7} 12h5v5h-5z M${x+44} 12h5v5h-5z M${x+7} 31h5v5h-5z M${x+44} 31h5v5h-5z"/>`}).join('');
+
+function pinta(){
+ const cargado=listo.p&&listo.m;
+ if(!cargado)return;
+ if(!gente.some(p=>p.id===sel))sel=gente[0]?.id??null;
+ const p=gente.find(p=>p.id===sel);
+ const nav=$('gente');nav.replaceChildren(...gente.map(q=>{const b=el('button'),i=el('i',q.foto?'':q.nombre[0]);fondo(i,q);b.append(i,el('span',q.nombre),el('span',total(q.id)));b.setAttribute('aria-pressed',q.id===sel);b.onclick=()=>elige(q.id);return b}));
+ if(gente.length){const b=el('button');b.id='mas';b.append(el('i','+'),el('span','Agregar'));b.onclick=()=>persona();nav.append(b)}
+ $('vacio').hidden=!!p;$('panel').hidden=$('abajo').hidden=!p;
+ const f=$('foto');if(p?.foto){f.setAttribute('href',blob(p.foto));f.style.display=''}else{f.removeAttribute('href');f.style.display='none'}
+ $('ini').textContent=p?(p.foto?'':p.nombre[0].toUpperCase()):'?';
+ if(!p)return;
+ const t=total(p.id);$('nom').textContent=p.nombre;
+ const num=$('num');num.textContent=t<0?'−'+-t:t;
+ if(ultimo.id===p.id&&ultimo.t!==t){num.classList.remove('pop');void num.offsetWidth;num.classList.add('pop')}ultimo={id:p.id,t};
+ $('uni').textContent=t<0?`Debe ${-t} ${pl(t)}`:pl(t);
+ pila(t);
+ const sig=metas.find(m=>m.n>t);
+ $('falta').textContent=t<0?`Le falta${t===-1?'':'n'} ${-t} para quedar a mano`:sig?`Le falta${sig.n-t===1?'':'n'} ${sig.n-t} para: ${sig.premio}`:'¡Ya alcanzó todas las metas!';
+ $('barra').style.width=(t<0?0:sig?t/sig.n*100:100)+'%';
+ const h=suyos(p.id).sort((a,b)=>b.t-a.t);
+ $('hist').replaceChildren(...(h.length?h.slice(0,ver).map(m=>{const b=el('button'),s=el('span',m.motivo);s.append(el('small',fecha(m.t)));b.append(el('b',sg(m.n),m.n<0?'m':''),s);b.setAttribute('aria-label',`${sg(m.n)}: ${m.motivo}. Editar`);b.onclick=()=>mov(m.n<0?-1:1,m);return b}):[el('p','Todavía no hay movimientos. Toca +1 o −1 para anotar el primero.')]));
+ $('vermas').hidden=h.length<=ver;
+ $('metas').replaceChildren(...metas.map(m=>{const l=el('li');l.append(el('b',m.n),el('span',m.premio));if(t>=m.n)l.append(el('em','Ganado'));return l}));
+}
+function pila(t){
+ const s=$('pila'),k=Math.min(Math.max(t,0),13);let h='<path d="M4 106l22-9h58l22 9-14 12H18z" fill="#16a7a0"/><path d="M12 109h86" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/>';
+ if(!k)h+='<ellipse cx="55" cy="102" rx="40" ry="10" fill="#fff"/><ellipse cx="55" cy="101" rx="27" ry="6" fill="#dfe5e8"/>';
+ for(let i=0;i<k;i++){const x=55+[0,2,-2,1,-1][i%5],y=101-i*6.6;h+=`<ellipse cx="${x}" cy="${y+3}" rx="42" ry="11" fill="#c98a3c"/><ellipse cx="${x}" cy="${y}" rx="42" ry="11" fill="#f8dc9a"/>`+(i===k-1?`<g fill="#a65b1d" opacity=".7"><ellipse cx="${x-16}" cy="${y-2}" rx="7" ry="2.4"/><ellipse cx="${x+13}" cy="${y+3}" rx="8" ry="2.4"/><ellipse cx="${x+8}" cy="${y-5}" rx="4" ry="1.5"/></g>`:'')}
+ s.innerHTML=h;
+}
+function elige(id){sel=id;ver=20;try{localStorage.setItem('tc-sel',id)}catch{}pinta()}
+
+// ventanas
+const abre=(d,err='')=>{$("toast").hidden=true;const e=d.querySelector('.err');if(e)e.textContent=err;if(!d.open)d.showModal();d.scrollTop=0};
+document.addEventListener('click',e=>{if(e.target.closest('[data-x]'))e.target.closest('dialog').close()});
+let tt;function toast(x,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=x;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
+const falla=e=>e?.code==='quota_exceeded'?'Ya no hay espacio para guardar. Borra movimientos viejos.':'No se pudo guardar. Revisa tu conexión e inténtalo otra vez.';
+async function guarda(btn,d,fn){const x=btn.textContent;btn.disabled=true;btn.textContent='Guardando…';try{await fn();d.close();return true}catch(e){d.querySelector('.err').textContent=e.aviso||falla(e)}finally{btn.disabled=false;btn.textContent=x}}
+function doble(b,fn){const x=b.textContent;let a=0;b.onclick=()=>{if(!a){a=1;b.textContent='Toca otra vez para borrar';setTimeout(()=>{a=0;b.textContent=x},4000)}else{a=0;b.textContent=x;fn()}}}
+
+function mov(s,m){
+ const p=gente.find(p=>p.id===(m?.p??sel));if(!p)return;
+ ctx={s,p:p.id,id:m?.id??db.collection('movs').doc().id,t:m?.t};
+ $('mt').textContent=m?'Editar movimiento':s>0?`Buena acción de ${p.nombre}`:`Mala acción de ${p.nombre}`;
+ $('motivo').value=m?.motivo??'';$('cant').value=Math.abs(m?.n??1);$('bmov').hidden=!m;
+ const v=[...new Set(movs.filter(q=>q.n*s>0).sort((a,b)=>b.t-a.t).map(q=>q.motivo))].slice(0,3);
+ $('previos').replaceChildren(...(m?[]:v).map(x=>{const b=el('button',x);b.type='button';b.onclick=()=>$('motivo').value=x;return b}));
+ etiqueta();abre($('dmov'));
+}
+const cant=()=>{const v=$('cant').value.trim();return /^\d{1,4}$/.test(v)?+v:0};
+function etiqueta(){const n=cant();$('gmov').textContent=n?(ctx.s>0?`Sumar ${n}`:`Quitar ${n}`):'Guardar'}
+$('rapidas').append(...[1,2,3,6,12].map(n=>{const b=el('button',n);b.type='button';b.setAttribute('aria-label',n+' tortillas');b.onclick=()=>{$('cant').value=n;etiqueta()};return b}));
+$('cmas').onclick=()=>{$('cant').value=Math.min(9999,cant()+1);etiqueta()};$('cmenos').onclick=()=>{$('cant').value=Math.max(1,cant()-1);etiqueta()};
+$('cant').oninput=etiqueta;$('suma').onclick=()=>mov(1);$('menos').onclick=()=>mov(-1);
+$('fmov').onsubmit=async e=>{e.preventDefault();
+ const err=$('dmov').querySelector('.err'),motivo=$('motivo').value.trim(),n=cant()*ctx.s,c={...ctx};
+ if(!motivo){err.textContent='Escribe el motivo para poder guardar.';$('motivo').focus();return}
+ if(!n){err.textContent='Pon una cantidad de 1 a 9999.';return}
+ const antes=total(c.p);
+ if(await guarda($('gmov'),$('dmov'),()=>db.doc('movs/'+c.id).set({p:c.p,n,motivo,t:c.t??Date.now()}))&&!c.t){
+  const g=metas.filter(m=>antes<m.n&&antes+n>=m.n).pop();
+  if(g){$('toast').hidden=true;$('fi').textContent=`¡${gente.find(p=>p.id===c.p)?.nombre} llegó a la meta!`;$('fn').textContent=g.n;$('fp').textContent='Premio: '+g.premio;$('fiesta').showModal()}
+  else toast(`${sg(n)} ${pl(n)}`,()=>db.doc('movs/'+c.id).delete().catch(()=>toast('No se pudo deshacer. Inténtalo desde el historial.')));
+ }};
+doble($('bmov'),async()=>{const m=movs.find(m=>m.id===ctx.id);if(await guarda($('gmov'),$('dmov'),()=>db.doc('movs/'+ctx.id).delete())&&m){const {id,...d}=m;toast('Movimiento borrado',()=>db.doc('movs/'+id).set(d).catch(()=>toast('No se pudo deshacer.')))}});
+
+// personas
+function persona(p){ctx={id:p?.id??db.collection('personas').doc().id,foto:p?.foto??null,t:p?.t,nuevo:!p};
+ $('pt').textContent=p?'Editar persona':'Nueva persona';$('nombre').value=p?.nombre??'';$('archivo').value='';$('bper').hidden=!p;fondo($('prev'),p);$('pf').hidden=!assets;abre($('dper'))}
+$('primera').onclick=()=>persona();$('editar').onclick=()=>persona(gente.find(p=>p.id===sel));
+$('archivo').onchange=async e=>{const f=e.target.files[0],c=ctx;if(!f)return;const err=$('dper').querySelector('.err');err.textContent='';const u=URL.createObjectURL(f);
+ try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,900/Math.min(im.naturalWidth,im.naturalHeight)),cv=el('canvas');cv.width=im.naturalWidth*k;cv.height=im.naturalHeight*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  c.blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));if(!c.blob)throw 0;if(c===ctx)$('prev').style.backgroundImage=`url("${URL.createObjectURL(c.blob)}")`}
+ catch{err.textContent='No pude abrir esa imagen. Prueba con una foto JPG o PNG.'}finally{URL.revokeObjectURL(u)}};
+$('fper').onsubmit=async e=>{e.preventDefault();const nombre=$('nombre').value.trim(),c=ctx;
+ if(!nombre){$('dper').querySelector('.err').textContent='Escribe el nombre.';$('nombre').focus();return}
+ const vieja=c.foto;
+ if(await guarda($('gper'),$('dper'),async()=>{
+  if(c.blob&&!c.subida){try{c.subida=(await assets.upload(c.blob)).id}catch(x){throw{aviso:'No se pudo subir la foto. Inténtalo otra vez.'}}}
+  await db.doc('personas/'+c.id).set({nombre,foto:c.subida??c.foto,t:c.t??Date.now()})})){
+  if(c.subida&&vieja)assets.delete(vieja).catch(()=>{});
+  if(c.nuevo)elige(c.id)}};
+doble($('bper'),async()=>{const c=ctx;if(await guarda($('gper'),$('dper'),async()=>{for(const m of suyos(c.id))await db.doc('movs/'+m.id).delete();await db.doc('personas/'+c.id).delete()})){if(c.foto)assets?.delete(c.foto).catch(()=>{});toast('Persona borrada')}});
+
+// metas
+function fila(m={n:'',premio:''}){const d=el('div',null,'fm'),a=el('input'),b=el('input'),x=el('button','×');a.value=m.n;a.inputMode='numeric';a.ariaLabel='Tortillas';a.placeholder='Núm.';b.value=m.premio;b.ariaLabel='Premio';b.placeholder='Premio';b.maxLength=80;x.type='button';x.ariaLabel='Quitar meta';x.onclick=()=>d.remove();d.append(a,b,x);return d}
+const leeFilas=()=>[...$('filas').children].map(d=>({n:d.children[0].value.trim(),premio:d.children[1].value.trim()}));
+const dmetas=l=>{$('filas').replaceChildren(...l.map(fila));abre($('dmet'))};
+$('edmetas').onclick=()=>listo.c?dmetas(metas):toast('Todavía estoy cargando tus metas.');$('otra').onclick=()=>$('filas').append(fila());
+$('fmet').onsubmit=async e=>{e.preventDefault();const l=leeFilas().filter(m=>m.n||m.premio);
+ if(l.some(m=>!/^[1-9]\d{0,4}$/.test(m.n)||!m.premio)){$('dmet').querySelector('.err').textContent='Cada meta necesita un número y un premio.';return}
+ const o=l.map(m=>({n:+m.n,premio:m.premio})).sort((a,b)=>a.n-b.n);
+ if(await guarda($('gmet'),$('dmet'),()=>db.doc('config/metas').set({lista:o})))toast('Metas guardadas')};
+$('vermas').onclick=()=>{ver+=20;pinta()};
+
+// lo que estabas escribiendo sobrevive a una actualización de la página
+const DS=['dmov','dper','dmet'];
+window.claude?.hot?.snapshot?.(()=>{const d=DS.find(i=>$(i).open),{blob:_,...c}=ctx;return{sel,d,c,motivo:$('motivo').value,cant:$('cant').value,nombre:$('nombre').value,filas:leeFilas()}});
+function repon(s){if(s.sel)sel=s.sel;pinta();if(!s.d)return;
+ if(s.d==='dmet')return dmetas(s.filas);
+ if(s.d==='dmov'){sel=s.c.p;const m=movs.find(m=>m.id===s.c.id);mov(s.c.s,m);if(!$('dmov').open)return;ctx=s.c;$('motivo').value=s.motivo;$('cant').value=s.cant;etiqueta()}
+ else{persona(gente.find(p=>p.id===s.c.id));ctx=s.c;$('nombre').value=s.nombre}}
+
+(async()=>{
+ const a=$('aviso'),lento=setTimeout(()=>{a.hidden=false;a.textContent='No logro conectar con tus datos. Sigo intentando; revisa tu internet.'},10000);
+ let hot=null,rep=0;const h=window.claude?.hot;
+ const va=()=>{if(!(listo.p&&listo.m))return;clearTimeout(lento);a.hidden=true;if(hot&&!rep){rep=1;if(hot.c)return repon(hot)}pinta()};
+ const mal=()=>{clearTimeout(lento);a.hidden=false;a.textContent='Se perdió la conexión con tus datos. Cierra y vuelve a abrir la app.'};
+ if(h?.ready)h.ready(d=>{hot=d??{};va()});else hot=h?.data??{};
+ db=await window.claude?.use?.('db');if(!db){clearTimeout(lento);a.textContent='Inicia sesión en Claude para ver y guardar tus tortillas.';return}
+ const sirve=(s,k)=>{if(s.metadata.fromCache&&s.empty)return false;listo[k]=1;return true};
+ db.collection('personas').onSnapshot(s=>{if(!sirve(s,'p'))return;gente=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.nombre).sort((a,b)=>a.t-b.t);va()},mal);
+ db.collection('movs').onSnapshot(s=>{if(!sirve(s,'m'))return;movs=s.docs.map(d=>({id:d.id,...d.data()}));va()},mal);
+ db.doc('config/metas').onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists)return;listo.c=1;metas=s.exists?s.data().lista.map(m=>({...m})):METAS;va()},mal);
+ assets=await window.claude.use('assets');if($('dper').open)$('pf').hidden=!assets;
+})();
+}
+</script><script>
+{
+const $=i=>document.getElementById(i),msg=$('rmsg');let pend;
+new MutationObserver(()=>$('nuevo').hidden=$('vacio').hidden).observe($('vacio'),{attributes:true,attributeFilter:['hidden']});
+$('copia').onclick=async()=>{const n='respaldo-tortilla-counter.json',f=new File([RESPALDO.crea()],n,{type:'application/json'});
+ try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click()}msg.textContent='Copia lista.'}catch(e){if(e.name!=='AbortError')msg.textContent='No se pudo guardar la copia.'}};
+const pide=()=>$('arch').click();$('traer2').onclick=pide;
+$('traer').onclick=()=>{if(pend){msg.textContent='Restaurando…';RESPALDO.pon(pend).catch(()=>msg.textContent='No se pudo restaurar.')}else pide()};
+$('arch').onchange=async e=>{const f=e.target.files[0];if(!f)return;const vacio=!$('vacio').hidden;
+ try{const r=RESPALDO.lee(await f.text());if(vacio)return RESPALDO.pon(r);pend=r;$('traer').textContent='Sí, reemplazar todo';msg.textContent='Esto reemplaza lo que hay en este teléfono por la copia.';setTimeout(()=>{pend=null;$('traer').textContent='Restaurar copia'},9000)}
+ catch{const t='Ese archivo no es una copia de Tortilla Counter.';msg.textContent=t;$('nuevo').querySelector('p').textContent=vacio?t:'¿Ya tienes una copia de otro teléfono?'}e.target.value=''};
+}
+</script></body></html>
